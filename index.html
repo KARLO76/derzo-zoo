@@ -116,8 +116,11 @@
 
     /* Keepall feature: two full photos side by side, caption underneath */
     .band { padding-bottom: clamp(48px, 7vw, 96px); }
-    .band__media { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    /* Square Keepall + landscape stock photo: column widths keep both tiles the same height. */
+    .band__media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.778fr); gap: 2px; }
     .band__media a { display: block; aspect-ratio: 1; overflow: hidden; background: var(--stone); }
+    .band__media a.band__wide { aspect-ratio: 1200 / 675; }
+    .band__wide img { object-position: 50% 50%; }
     .band__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: transform 900ms var(--ease); }
     .band__media a:hover img { transform: scale(1.03); }
     .band__copy { text-align: center; padding: clamp(28px, 4vw, 48px) var(--gutter) 0; }
@@ -195,6 +198,7 @@
       .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero__links { flex-direction: column; gap: 0; align-items: center; }
       .maison__cols figure { aspect-ratio: 4 / 3; }
+      .band__media { grid-template-columns: 1fr; }
       /* Phones: static grain, no full-screen repaint every frame. */
       .grain { animation: none; inset: 0; }
     }
@@ -348,7 +352,7 @@
     <section class="band" aria-labelledby="band-title">
       <div class="band__media">
         <a href="produit.html?p=keepall-2" aria-label="Voir le Keepall"><img src="img/hero.jpg" alt="Keepall en toile Monogram posé au stock, vu en entier" width="1500" height="2000" loading="lazy"></a>
-        <a href="produit.html?p=bandouliere" aria-label="Voir le Keepall Bandoulière"><img src="img/bandouliere.jpg" alt="Keepall Bandoulière en toile Monogram avec sa bandoulière, vu en entier" width="1240" height="1333" loading="lazy"></a>
+        <a class="band__wide" href="#selection" aria-label="Voir la sélection"><img src="img/stock.jpg" alt="Le stock DERZO ZOO vu du dessus : sacs Monogram, Damier Azur, pochettes et portefeuilles" width="1200" height="675" loading="lazy"></a>
       </div>
       <div class="band__copy">
         <p class="eyebrow">Le Keepall</p>
