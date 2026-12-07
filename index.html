@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>DERZO ZOO</title>
+  <meta name="description" content="DERZO ZOO, Paris : achat et vente de sacs de luxe vintage. Speedy, Alma, Keepall en toile Monogram. Prix et disponibilités en message privé sur Instagram.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/derzo-sacs.jpg" fetchpriority="high">
+  <style>
+    /* Maison homepage layout: transparent header over a full-bleed photo, square discovery grid,
+       full-bleed band, product carousel on stone tiles, three-column "Maison" block, column footer
+       closed by the wordmark. One light theme. */
+    :root {
+      --paper: #FFFFFF;
+      --stone: #F6F5F3;
+      --ink: #19110B;
+      --ink-soft: #6B625A;
+      --line: #E1DCD6;
+      --font: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+      --gutter: clamp(16px, 4vw, 56px);
+      --header-h: 64px;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --fast: 160ms;
+      --normal: 320ms;
+      color-scheme: light;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+    body { font-family: var(--font); font-weight: 400; font-size: 15px; line-height: 1.6; color: var(--ink); background: var(--paper); }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* Underlined text link, the house signature */
+    .ulink { display: inline-block; padding: 10px 0; font-size: 14px; position: relative; }
+    .ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform-origin: left; transition: transform var(--normal) var(--ease); }
+    .ulink:hover::after { transform: scaleX(0.4); }
+
+    /* Pill buttons */
+    .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 999px; font-size: 14px; border: 1px solid var(--ink); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease); }
+    .pill:hover { background: var(--ink); color: var(--paper); }
+    .pill:active { transform: scale(0.96); }
+    .pill--solid { background: var(--ink); color: var(--paper); }
+    .pill--solid:hover { background: #3A2E25; }
+    .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 40px; }
+
+    /* Header */
+    .header { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--header-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gutter); color: #fff; transition: background-color var(--normal) var(--ease), color var(--normal) var(--ease), box-shadow var(--normal) var(--ease); }
+    .header.is-solid { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+    .header__left, .header__right { display: flex; align-items: center; gap: 8px; }
+    .header__right { justify-content: flex-end; }
+    .header__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 14px; transition: transform var(--fast) var(--ease); }
+    .header__btn:active { transform: scale(0.96); }
+    .header__btn svg { width: 20px; height: 20px; flex: none; }
+    .header__cart { position: relative; }
+    .header__cart svg { width: 22px; height: 22px; }
+    .header__count { position: absolute; top: 5px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 10px; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+    .header.is-solid .header__count { background: var(--ink); color: #fff; }
+    .wordmark { font-size: clamp(17px, 2vw, 22px); font-weight: 400; letter-spacing: 0.34em; margin-right: -0.34em; white-space: nowrap; padding: 8px 0; }
+    .hide-sm { display: inline-flex; }
+
+    /* Menu drawer */
+    .drawer { margin: 0; width: min(420px, 100%); height: 100%; max-height: none; max-width: none; border: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    .drawer::backdrop { background: rgba(25, 17, 11, 0.35); }
+    .drawer[open] { animation: slide-in var(--normal) var(--ease); }
+    @keyframes slide-in { from { transform: translateX(-24px); opacity: 0; } }
+    .drawer__top { display: flex; align-items: center; height: var(--header-h); padding: 0 var(--gutter); }
+    .drawer nav { padding: 24px var(--gutter) 40px; }
+    .drawer ul { list-style: none; }
+    .drawer li a { display: block; padding: 12px 0; font-size: 22px; font-weight: 300; }
+    .drawer li a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+    .drawer__foot { padding: 0 var(--gutter) 32px; font-size: 14px; color: var(--ink-soft); display: grid; justify-items: start; gap: 4px; }
+
+    /* Hero */
+    .hero { position: relative; height: clamp(560px, 92svh, 980px); overflow: hidden; color: #fff; background: #2a211b; }
+    .hero__media { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+    .hero .hero__second { object-position: 50% 45%; }
+    @media (max-width: 760px) {
+      .hero__media { grid-template-columns: 1fr; }
+      .hero .hero__second { display: none; }
+    }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.72) 100%); }
+    .hero__copy { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(36px, 7vh, 72px); text-align: center; padding: 0 var(--gutter); text-shadow: 0 1px 16px rgba(0,0,0,0.35); }
+    .header:not(.is-solid) { text-shadow: 0 0 12px rgba(0,0,0,0.45); }
+    .hero__copy > * { animation: rise 700ms var(--ease) both; }
+    .hero__copy > :nth-child(2) { animation-delay: 90ms; }
+    .hero__copy > :nth-child(3) { animation-delay: 180ms; }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+    .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
+    .hero h1 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.15; margin: 8px 0 14px; }
+    .hero__links { display: flex; justify-content: center; gap: 28px; }
+
+    /* Sections */
+    .section { padding: clamp(56px, 8vw, 104px) var(--gutter); }
+    .section__head { text-align: center; max-width: 640px; margin: 0 auto clamp(28px, 4vw, 48px); }
+    .section__head h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; }
+    .section__head .eyebrow { color: var(--ink-soft); margin-bottom: 6px; }
+
+    /* Discovery grid */
+    .explore { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; max-width: 1400px; margin: 0 auto; }
+    .explore a { display: block; }
+    .explore figure { aspect-ratio: 1; overflow: hidden; background: var(--stone); }
+    .explore img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+    .explore a:hover img { transform: scale(1.03); }
+    .explore span { display: block; text-align: center; font-size: 14px; padding: 12px 0 0; }
+
+    /* Keepall feature: two full photos side by side, caption underneath */
+    .band { padding-bottom: clamp(48px, 7vw, 96px); }
+    .band__media { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .band__media a { display: block; aspect-ratio: 1; overflow: hidden; background: var(--stone); }
+    .band__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: transform 900ms var(--ease); }
+    .band__media a:hover img { transform: scale(1.03); }
+    .band__copy { text-align: center; padding: clamp(28px, 4vw, 48px) var(--gutter) 0; }
+    .band__copy h2 { font-size: clamp(24px, 3vw, 38px); line-height: 1.2; margin: 6px 0 14px; }
+
+    /* Product carousel */
+    .rail { max-width: 1400px; margin: 0 auto; }
+    .rail__track { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 8px) / 4.3); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .rail__track::-webkit-scrollbar { display: none; }
+    .product { scroll-snap-align: start; }
+    .product__media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--stone); }
+    .product__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; outline: 1px solid rgba(0,0,0,0.06); outline-offset: -1px; }
+    .product__media img + img { opacity: 0; transition: opacity var(--normal) var(--ease); }
+    @media (hover: hover) { .product:hover .product__media img + img { opacity: 1; } }
+    .product__body { padding: 14px 4px 0; font-size: 14px; }
+    .product__name { font-weight: 400; font-size: 14px; }
+    .product__price { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .product__link { display: block; }
+    .product__buy { display: inline-block; margin-top: 6px; font-size: 13px; border-bottom: 1px solid currentColor; }
+    .rail__nav { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 16px; }
+    .rail__count { font-size: 13px; color: var(--ink-soft); margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .rail__btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); transition: border-color var(--fast) var(--ease), opacity var(--fast) var(--ease), transform var(--fast) var(--ease); }
+    .rail__btn:hover:not(:disabled) { border-color: var(--ink); }
+    .rail__btn:active:not(:disabled) { transform: scale(0.96); }
+    .rail__btn:disabled { opacity: 0.35; cursor: default; }
+    .rail__btn svg { width: 16px; height: 16px; }
+    .note { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 20px; }
+
+    /* Sell split */
+    .split { display: grid; grid-template-columns: 1fr 1fr; background: var(--stone); }
+    .split__media { aspect-ratio: 4 / 5; overflow: hidden; }
+    .split__media img { width: 100%; height: 100%; object-fit: cover; }
+    .split__copy { align-self: center; padding: clamp(40px, 6vw, 96px); max-width: 620px; }
+    .split__copy .eyebrow { color: var(--ink-soft); }
+    .split__copy h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; margin: 8px 0 16px; }
+    .split__copy > p { color: var(--ink-soft); }
+    .steps { list-style: none; counter-reset: s; margin: 28px 0 32px; display: grid; gap: 16px; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; font-size: 14px; }
+    .steps li::before { content: counter(s, decimal-leading-zero); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+    /* Maison */
+    .maison__intro { max-width: 720px; margin: 0 auto clamp(36px, 5vw, 56px); text-align: center; }
+    .maison__intro h2 { font-size: clamp(24px, 2.6vw, 32px); margin-bottom: 14px; }
+    .maison__intro p { color: var(--ink-soft); }
+    .maison__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 1400px; margin: 0 auto; }
+    .maison__cols figure { aspect-ratio: 4 / 5; overflow: hidden; background: var(--stone); }
+    .maison__cols img { width: 100%; height: 100%; object-fit: cover; }
+    .maison__cols h3 { font-size: 16px; margin-top: 16px; }
+    .maison__cols p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; max-width: 42ch; }
+
+    /* Contact */
+    .contact { text-align: center; border-top: 1px solid var(--line); }
+    .contact h2 { font-size: clamp(24px, 2.6vw, 32px); }
+    .contact p { color: var(--ink-soft); margin-top: 10px; }
+
+    /* Footer */
+    .footer { border-top: 1px solid var(--line); padding: 56px var(--gutter) 32px; }
+    .footer__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; max-width: 1400px; margin: 0 auto; }
+    .footer h3 { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+    .footer ul { list-style: none; font-size: 14px; color: var(--ink-soft); }
+    .footer li a, .footer li span { display: inline-block; padding: 10px 0; }
+    .footer li a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+    .footer__legal { max-width: 1400px; margin: 48px auto 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-soft); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+    .footer__mark { text-align: center; font-size: clamp(28px, 6vw, 64px); letter-spacing: 0.34em; margin: 48px -0.34em 0 0; font-weight: 300; }
+
+    @media (max-width: 1024px) {
+      .rail__track { grid-auto-columns: calc((100% - 2 * 8px) / 2.4); }
+    }
+    @media (max-width: 760px) {
+      :root { --header-h: 56px; }
+      .hide-sm { display: none; }
+      .explore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rail__track { grid-auto-columns: 78%; }
+      .split { grid-template-columns: 1fr; }
+      .maison__cols { grid-template-columns: 1fr; gap: 32px; }
+      .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero__links { flex-direction: column; gap: 0; align-items: center; }
+      .maison__cols figure { aspect-ratio: 4 / 3; }
+      /* Phones: static grain, no full-screen repaint every frame. */
+      .grain { animation: none; inset: 0; }
+    }
+    /* ---------- Post-processing ---------- */
+    /* Warm film grade on every photo */
+    .hero img, .band img, .explore img, .product__media img, .split__media img, .maison__cols img {
+      filter: contrast(1.06) saturate(0.88) sepia(0.08) brightness(1.01);
+    }
+    /* Vignette + warm halation over full-bleed photos */
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 16%, rgba(255, 196, 132, 0.20), transparent 42%),
+        radial-gradient(ellipse 85% 75% at 50% 48%, transparent 55%, rgba(12, 7, 3, 0.42) 100%);
+    }
+    .hero::after { z-index: 1; }
+    .hero__copy { z-index: 2; }
+    /* Film grain over the whole page */
+    .grain {
+      position: fixed; inset: -50%; z-index: 30; pointer-events: none; opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+      animation: grain 0.9s steps(6) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); } 17% { transform: translate(-3%, 2%); } 33% { transform: translate(2%, -3%); }
+      50% { transform: translate(-2%, -1%); } 67% { transform: translate(3%, 3%); } 83% { transform: translate(-1%, 3%); } 100% { transform: translate(0, 0); }
+    }
+
+    /* ---------- Animations ---------- */
+    /* Page load: header settles, hero photo unveils from a slow zoom */
+    .header { animation: header-in 900ms 200ms var(--ease) both; }
+    @keyframes header-in { from { opacity: 0; transform: translateY(-12px); } }
+    .hero img { animation: hero-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .hero .hero__second { animation-delay: 180ms; }
+    @keyframes hero-in { from { clip-path: inset(0 0 100% 0); transform: scale(1.14); } 40% { clip-path: inset(0); } }
+    .hero__copy > * { animation-duration: 900ms; animation-delay: 700ms; }
+    .hero__copy > :nth-child(2) { animation-delay: 800ms; }
+    .hero__copy > :nth-child(3) { animation-delay: 900ms; }
+
+    .footer { overflow-x: clip; }
+
+    /* Slow zoom on product photos */
+    .product__media img { transition: opacity var(--normal) var(--ease), scale 1.2s var(--ease); }
+    @media (hover: hover) { .product:hover .product__media img { scale: 1.04; } }
+
+    /* Pill: ink fill sweeps in from the left */
+    .pill:not(.pill--solid) { background: linear-gradient(var(--ink), var(--ink)) no-repeat left / 0% 100%; transition: background-size 420ms var(--ease), color 260ms var(--ease), transform var(--fast) var(--ease); }
+    .pill:not(.pill--solid):hover { background-color: transparent; background-size: 100% 100%; }
+
+    /* Scroll-driven motion where supported; content stays visible elsewhere */
+    @supports (animation-timeline: view()) {
+      .hero__copy { animation: hero-out linear both; animation-timeline: scroll(root); animation-range: 0 70vh; }
+      @keyframes hero-out { to { opacity: 0; transform: translateY(-40px); } }
+
+      .section__head, .maison__intro, .split__copy > *, .maison__cols article, .product, .contact > * {
+        animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
+      }
+      @keyframes rise-in { from { opacity: 0; translate: 0 36px; } }
+      .product:nth-child(2), .maison__cols article:nth-child(2) { animation-range: entry 8% entry 80%; }
+      .product:nth-child(3), .maison__cols article:nth-child(3) { animation-range: entry 16% entry 90%; }
+      .product:nth-child(4) { animation-range: entry 24% entry 100%; }
+
+      .explore img, .band__media img, .split__media img, .maison__cols img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+      @keyframes settle { from { scale: 1.1; } }
+
+      .footer__mark { animation: mark-in linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+      @keyframes mark-in { from { letter-spacing: 0.9em; opacity: 0.2; } }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="header" id="header">
+    <div class="header__left">
+      <button class="header__btn" id="menuOpen" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Ouvrir le menu">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg>
+        <span class="hide-sm" aria-hidden="true">Menu</span>
+      </button>
+      <a class="header__btn hide-sm" href="vendre.html">Vendre une pièce</a>
+    </div>
+    <a class="wordmark" href="#top" aria-label="DERZO ZOO, accueil">DERZO ZOO</a>
+    <div class="header__right">
+      <a class="header__btn hide-sm" href="#contact">Nous contacter</a>
+      <a class="header__btn hide-sm" href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram DERZO ZOO (nouvel onglet)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="header__btn header__cart" href="panier.html" data-cart-link aria-label="Panier">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="header__count" data-cart-count hidden></span>
+      </a>
+    </div>
+  </header>
+
+  <dialog class="drawer" id="menu" aria-label="Menu">
+    <div class="drawer__top">
+      <form method="dialog"><button class="header__btn" type="submit">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>
+        Fermer
+      </button></form>
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="#selection">Pièces récentes</a></li>
+        <li><a href="#explorez">Explorez</a></li>
+        <li><a href="vendre.html">Vendre une pièce</a></li>
+        <li><a href="#maison">À propos</a></li>
+        <li><a href="#contact">Nous contacter</a></li>
+        <li><a href="panier.html">Panier</a></li>
+        <li><a href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      </ul>
+    </nav>
+    <div class="drawer__foot">
+      <span>Paris · achat et vente</span>
+      <a class="ulink" href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">@derzo_zoo sur Instagram</a>
+    </div>
+  </dialog>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__media">
+        <img src="img/derzo-sacs.jpg" alt="Derzo tient plusieurs sacs Keepall en toile Monogram, d'autres sacs posés à ses pieds" width="1179" height="1720" fetchpriority="high">
+        <img class="hero__second" src="img/derzo.jpg" alt="" width="1200" height="1600">
+      </div>
+      <div class="hero__copy">
+        <p class="eyebrow">Paris · sacs de luxe vintage</p>
+        <h1 id="hero-title">Les classiques, avec leur histoire</h1>
+        <div class="hero__links">
+          <a class="ulink" href="#selection">Découvrir les pièces</a>
+          <a class="ulink" href="vendre.html">Vendre une pièce</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="explorez" aria-labelledby="explore-title">
+      <div class="section__head">
+        <h2 id="explore-title">Explorez une sélection de pièces</h2>
+      </div>
+      <div class="explore">
+        <a href="produit.html?p=speedy"><figure><img src="img/speedy.jpg" alt="Speedy en toile Monogram" width="999" height="1333" loading="lazy"></figure><span>Speedy</span></a>
+        <a href="produit.html?p=alma"><figure><img src="img/alma.jpg" alt="Alma en toile Monogram" width="999" height="1333" loading="lazy"></figure><span>Alma</span></a>
+        <a href="produit.html?p=keepall"><figure><img src="img/keepall.jpg" alt="Keepall en toile Monogram, vu en entier" width="720" height="842" loading="lazy"></figure><span>Keepall</span></a>
+        <a href="produit.html?p=bandouliere"><figure><img src="img/bandouliere.jpg" alt="Keepall Bandoulière en toile Monogram" width="1240" height="1333" loading="lazy"></figure><span>Keepall Bandoulière</span></a>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="band-title">
+      <div class="band__media">
+        <a href="produit.html?p=keepall-2" aria-label="Voir le Keepall"><img src="img/hero.jpg" alt="Keepall en toile Monogram posé au stock, vu en entier" width="1500" height="2000" loading="lazy"></a>
+        <a href="produit.html?p=bandouliere" aria-label="Voir le Keepall Bandoulière"><img src="img/bandouliere.jpg" alt="Keepall Bandoulière en toile Monogram avec sa bandoulière, vu en entier" width="1240" height="1333" loading="lazy"></a>
+      </div>
+      <div class="band__copy">
+        <p class="eyebrow">Le Keepall</p>
+        <h2 id="band-title">Le sac de voyage, patiné par le temps</h2>
+        <a class="ulink" href="produit.html?p=keepall-2">Voir les pièces</a>
+      </div>
+    </section>
+
+    <section class="section" id="selection" aria-labelledby="sel-title">
+      <div class="section__head">
+        <p class="eyebrow">Pièces récentes</p>
+        <h2 id="sel-title">La sélection du moment</h2>
+      </div>
+      <div class="rail">
+        <ul class="rail__track" id="railTrack" tabindex="0" aria-label="Pièces récentes, faire défiler avec les flèches">
+          <li class="product" id="p-speedy">
+            <a class="product__link" href="produit.html?p=speedy">
+            <div class="product__media">
+              <img src="img/speedy.jpg" alt="Speedy en toile Monogram, vue de face" width="999" height="1333" loading="lazy">
+              <img src="img/speedy-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Speedy · toile Monogram</h3><p class="product__price" data-price="speedy">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-alma">
+            <a class="product__link" href="produit.html?p=alma">
+            <div class="product__media">
+              <img src="img/alma.jpg" alt="Alma en toile Monogram, vue de face" width="999" height="1333" loading="lazy">
+              <img src="img/alma-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Alma · toile Monogram</h3><p class="product__price" data-price="alma">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-keepall">
+            <a class="product__link" href="produit.html?p=keepall">
+            <div class="product__media">
+              <img src="img/keepall.jpg" alt="Grand Keepall en toile Monogram avec porte-nom" width="720" height="842" loading="lazy">
+              <img src="img/keepall-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Keepall grand format · toile Monogram</h3><p class="product__price" data-price="keepall">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-bandouliere">
+            <a class="product__link" href="produit.html?p=bandouliere">
+            <div class="product__media">
+              <img src="img/bandouliere.jpg" alt="Keepall Bandoulière en toile Monogram avec sa bandoulière" width="1240" height="1333" loading="lazy">
+              <img src="img/bandouliere-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Keepall Bandoulière · toile Monogram</h3><p class="product__price" data-price="bandouliere">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-keepall-2">
+            <a class="product__link" href="produit.html?p=keepall-2">
+            <div class="product__media">
+              <img src="img/hero.jpg" alt="Keepall en toile Monogram, cuir patiné" width="1500" height="2000" loading="lazy">
+              <img src="img/keepall45-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Keepall · toile Monogram</h3><p class="product__price" data-price="keepall-2">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-papillon">
+            <a class="product__link" href="produit.html?p=papillon">
+            <div class="product__media">
+              <img src="img/papillon.jpg" alt="Mini pochette Papillon en toile Monogram" width="999" height="1333" loading="lazy">
+              <img src="img/papillon-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Mini pochette Papillon · toile Monogram</h3><p class="product__price" data-price="papillon">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+          <li class="product" id="p-saumur">
+            <a class="product__link" href="produit.html?p=saumur">
+            <div class="product__media">
+              <img src="img/saumur.jpg" alt="Saumur en toile Monogram, patte de bandoulière" width="999" height="1333" loading="lazy">
+              <img src="img/saumur-2.jpg" alt="" width="999" height="1333" loading="lazy">
+            </div>
+            <div class="product__body"><h3 class="product__name">Saumur · toile Monogram</h3><p class="product__price" data-price="saumur">Prix sur demande</p><span class="product__buy">Acheter</span></div>
+            </a>
+          </li>
+        </ul>
+        <div class="rail__nav">
+          <span class="rail__count" id="railCount" aria-live="polite"></span>
+          <button class="rail__btn" id="railPrev" type="button" aria-label="Pièces précédentes" aria-controls="railTrack">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+          </button>
+          <button class="rail__btn" id="railNext" type="button" aria-label="Pièces suivantes" aria-controls="railTrack">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="note">Pièces vintage : état et disponibilité à confirmer en message privé.</p>
+      <div class="pills">
+        <a class="pill pill--solid" href="panier.html">Voir le panier</a>
+        <a class="pill" href="vendre.html">Vendre une pièce</a>
+      </div>
+    </section>
+
+    <section class="split" id="vendre" aria-labelledby="sell-title">
+      <div class="split__media">
+        <img src="img/keepall.jpg" alt="Keepall en toile Monogram posé sur un plan en marbre" width="720" height="842" loading="lazy">
+      </div>
+      <div class="split__copy">
+        <p class="eyebrow">Vendre une pièce</p>
+        <h2 id="sell-title">Votre sac a une seconde vie à vivre</h2>
+        <p>DERZO ZOO rachète aussi des pièces de maroquinerie de luxe. Décrivez la vôtre en quelques questions sur le site.</p>
+        <ol class="steps">
+          <li>Envoyez quelques photos : face, dos, coins, anses, intérieur.</li>
+          <li>Précisez le modèle, l'état et les accessoires d'origine.</li>
+          <li>Recevez une réponse et une proposition en message privé.</li>
+        </ol>
+        <a class="pill pill--solid" href="vendre.html">Proposer ma pièce</a>
+      </div>
+    </section>
+
+    <section class="section" id="maison" aria-labelledby="maison-title">
+      <div class="maison__intro">
+        <h2 id="maison-title">À propos de DERZO ZOO</h2>
+        <p>Une sélection de sacs de luxe vintage, choisis pour leur toile, leur cuir et leur caractère. Basée à Paris, DERZO ZOO achète et vend en direct.</p>
+      </div>
+      <div class="maison__cols">
+        <article>
+          <figure><img src="img/shibuya.jpg" alt="Le carrefour de Shibuya à Tokyo, de nuit, sous les écrans lumineux" width="675" height="1200" loading="lazy"></figure>
+          <h3>Sourcing de luxe au Japon</h3>
+          <p>Des pièces vintage sélectionnées une à une, puis présentées en photo sur Instagram.</p>
+          <a class="ulink" href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">Suivre les arrivages</a>
+        </article>
+        <article>
+          <figure><img src="img/speedy-3.jpg" alt="Détail d'un Speedy : cadenas, anse et cuir naturel" width="999" height="1333" loading="lazy"></figure>
+          <h3>Photos de détail</h3>
+          <p>Coins, anses, coutures, porte-nom : demandez les vues qu'il vous faut avant de décider.</p>
+          <a class="ulink" href="#contact">Poser une question</a>
+        </article>
+        <article>
+          <figure><img src="img/derzo.jpg" alt="Derzo accroupi devant un mur en pierre, un sac de voyage vintage à ses pieds" width="1200" height="1600" loading="lazy"></figure>
+          <h3>Achat et vente</h3>
+          <p>Vous cherchez un modèle ou vous souhaitez vendre le vôtre : un seul interlocuteur.</p>
+          <a class="ulink" href="vendre.html">Vendre une pièce</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Une question sur une pièce ?</h2>
+      <p>Prix, disponibilité, photos supplémentaires : écrivez en message privé.</p>
+      <div class="pills">
+        <a class="pill pill--solid" href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">Écrire sur Instagram</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__cols">
+      <div>
+        <h3>Aide</h3>
+        <ul>
+          <li><a href="#contact">Nous contacter</a></li>
+          <li><a href="panier.html">Panier</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Services</h3>
+        <ul>
+          <li><a href="vendre.html">Vendre une pièce</a></li>
+          <li><a href="#maison">Photos de détail</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>À propos</h3>
+        <ul>
+          <li><a href="#maison">Qui sommes-nous</a></li>
+          <li><span>Paris, France</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Suivez-nous</h3>
+        <ul>
+          <li><a href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__legal">
+      <span>DERZO ZOO est un revendeur indépendant, sans lien avec Louis Vuitton Malletier. Les marques citées appartiennent à leurs propriétaires.</span>
+      <span>© 2026 DERZO ZOO · Paris</span>
+    </div>
+    <p class="footer__mark" aria-hidden="true">DERZO ZOO</p>
+  </footer>
+
+  <script src="js/products.js?v=3"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script>
+    // Prices come from the shared catalogue.
+    document.querySelectorAll('[data-price]').forEach((el) => {
+      const item = Object.hasOwn(DERZO.products, el.dataset.price) ? DERZO.products[el.dataset.price] : null;
+      if (item) el.textContent = DERZO.formatPrice(item.price);
+    });
+
+    // Header turns solid once the page leaves the top of the hero.
+    const header = document.getElementById('header');
+    const syncHeader = () => header.classList.toggle('is-solid', window.scrollY > 24);
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+
+    // Menu drawer: native <dialog> gives the focus trap and Escape.
+    const menu = document.getElementById('menu');
+    const menuOpen = document.getElementById('menuOpen');
+    menuOpen.addEventListener('click', () => menu.showModal());
+    menu.addEventListener('click', (e) => {
+      if (e.target === menu || e.target.closest('a')) menu.close();
+    });
+
+    // Product rail: scroll-snap with prev/next buttons and arrow keys.
+    const track = document.getElementById('railTrack');
+    const prev = document.getElementById('railPrev');
+    const next = document.getElementById('railNext');
+    const count = document.getElementById('railCount');
+    const items = track.children;
+    const itemStep = () => items[1].offsetLeft - items[0].offsetLeft;
+    const step = (dir) => track.scrollBy({ left: dir * itemStep(), behavior: 'smooth' });
+    const syncRail = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const first = Math.round(track.scrollLeft / itemStep());
+      const visible = Math.max(1, Math.floor((track.clientWidth + 8) / itemStep()));
+      const atEnd = track.scrollLeft >= max - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = atEnd;
+      const last = atEnd ? items.length : Math.min(items.length, first + visible);
+      count.textContent = last + ' / ' + items.length;
+    };
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('scroll', syncRail, { passive: true });
+    window.addEventListener('resize', syncRail);
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+    syncRail();
+  </script>
+</body>
+</html>

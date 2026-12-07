@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panier · DERZO ZOO</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/page.css?v=1">
+  <style>
+    /* Cart: lines on the left, order summary on the right (stacked on phones). */
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: clamp(28px, 6vw, 72px) var(--gutter); }
+    h1 { font-size: clamp(24px, 2.6vw, 32px); margin-bottom: clamp(20px, 4vw, 40px); }
+    .cart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: clamp(24px, 5vw, 72px); align-items: start; }
+
+    .lines { list-style: none; border-top: 1px solid var(--line); }
+    .line { display: grid; grid-template-columns: clamp(88px, 14vw, 132px) minmax(0, 1fr) auto; gap: 16px 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .line__media { aspect-ratio: 3 / 4; background: var(--stone); overflow: hidden; }
+    .line__media img { width: 100%; height: 100%; object-fit: cover; filter: var(--grade); }
+    .line__name { font-size: 16px; text-decoration: none; }
+    .line__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .line__meta { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+    .line__price { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+    .line__remove { margin-top: 10px; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .line__remove:hover { color: var(--ink); }
+
+    .summary { position: sticky; top: 88px; background: var(--stone); padding: clamp(20px, 3vw, 32px); }
+    .summary h2 { font-size: 18px; margin-bottom: 12px; }
+    .rows { list-style: none; margin-bottom: 20px; }
+    .rows li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 14px; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); }
+    .rows li span:last-child { color: var(--ink-soft); text-align: right; }
+    .rows .total { font-size: 16px; border-bottom: 0; }
+    .rows .total span:last-child { color: var(--ink); }
+    .note { font-size: 13px; color: var(--ink-soft); margin-top: 14px; text-wrap: pretty; }
+    .note a { text-underline-offset: 3px; }
+    .reassure { list-style: none; margin-top: 20px; display: grid; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+
+    .empty p { color: var(--ink-soft); margin-bottom: 28px; }
+    .pick { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44vw), 1fr)); gap: 8px; }
+    .pick a { display: block; text-decoration: none; }
+    .pick img { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; background: var(--stone); filter: var(--grade); }
+    .pick span { display: block; font-size: 14px; padding-top: 10px; }
+    .pick small { display: block; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 800px) {
+      .cart { grid-template-columns: 1fr; }
+      .summary { position: static; }
+      .line { grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="index.html#selection">← Sélection</a>
+    <a class="wordmark" href="index.html" aria-label="DERZO ZOO, accueil">DERZO ZOO</a>
+    <a class="cart-link" href="panier.html" data-cart-link aria-label="Panier" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" data-cart-count hidden></span>
+    </a>
+  </header>
+
+  <main class="wrap">
+    <h1 id="title">Votre panier</h1>
+
+    <div class="cart" id="cart" hidden>
+      <ul class="lines" id="lines" aria-label="Pièces dans le panier"></ul>
+      <aside class="summary" aria-labelledby="sum-title">
+        <h2 id="sum-title">Récapitulatif</h2>
+        <ul class="rows">
+          <li><span id="countLabel"></span><span id="subtotal"></span></li>
+          <li><span>Livraison</span><span>Calculée à l'étape suivante</span></li>
+          <li class="total"><span>Total</span><span id="total"></span></li>
+        </ul>
+        <a class="btn btn--solid" id="payBtn" rel="noopener noreferrer">Payer</a>
+        <p class="note" id="payNote"></p>
+        <ul class="reassure">
+          <li>Pièces vintage authentiques, chacune en un seul exemplaire.</li>
+          <li>Paiement sécurisé sur Shopify : aucune donnée bancaire ne passe par ce site.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="empty" id="empty" hidden aria-label="Panier vide">
+      <p>Votre panier est vide. Choisissez une pièce :</p>
+      <ul class="pick" id="pickList"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    DERZO ZOO est un revendeur indépendant, sans lien avec Louis Vuitton Malletier. Les marques citées appartiennent à leurs propriétaires.
+  </footer>
+
+  <script src="js/products.js?v=3"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script>
+    const byId = (el) => document.getElementById(el);
+    const el = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const coverImg = (piece) => {
+      const [cover] = piece.photos;
+      const img = el('img');
+      img.src = cover.src; img.width = cover.w; img.height = cover.h; img.loading = 'lazy';
+      img.alt = `${piece.name}, ${piece.material}`;
+      return img;
+    };
+    const productHref = (id) => 'produit.html?p=' + encodeURIComponent(id);
+
+    // A link with ?p=ID adds that piece, then the URL is cleaned.
+    const incoming = new URLSearchParams(location.search).get('p');
+    if (incoming) {
+      DERZO_CART.add(incoming);
+      history.replaceState(null, '', 'panier.html');
+    }
+
+    const renderLine = (id) => {
+      const piece = DERZO.getProduct(id);
+      const li = el('li', 'line');
+      const media = el('a', 'line__media');
+      media.href = productHref(id);
+      media.append(coverImg(piece));
+      const info = el('div');
+      const name = el('a', 'line__name', piece.name);
+      name.href = productHref(id);
+      const remove = el('button', 'line__remove', 'Retirer');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Retirer ${piece.name} du panier`);
+      remove.addEventListener('click', () => DERZO_CART.remove(id));
+      info.append(name, el('p', 'line__meta', `${piece.material} · Réf. ${piece.ref}`), el('p', 'line__meta', 'Pièce unique'), remove);
+      li.append(media, info, el('p', 'line__price', DERZO.formatPrice(piece.price)));
+      return li;
+    };
+
+    const renderPay = () => {
+      const btn = byId('payBtn');
+      const note = byId('payNote');
+      const url = DERZO_CART.checkoutUrl();
+      note.replaceChildren();
+      if (url) {
+        btn.href = url;
+        btn.removeAttribute('aria-disabled');
+        btn.textContent = 'Payer ' + DERZO.formatPrice(DERZO_CART.total());
+        return;
+      }
+      btn.removeAttribute('href');
+      btn.setAttribute('role', 'link');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'Paiement en ligne bientôt disponible';
+      const link = el('a', '', 'réservez en message privé sur Instagram');
+      link.href = 'https://ig.me/m/derzo_zoo'; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      note.append('En attendant, ', link, ' en indiquant les références.');
+    };
+
+    const renderEmpty = () => {
+      const list = byId('pickList');
+      if (list.childElementCount) return;
+      Object.entries(DERZO.products).forEach(([key, piece]) => {
+        const a = el('a');
+        a.href = productHref(key);
+        a.append(coverImg(piece), el('span', '', piece.name), el('small', '', DERZO.formatPrice(piece.price)));
+        const li = el('li');
+        li.append(a);
+        list.append(li);
+      });
+    };
+
+    const render = () => {
+      const ids = DERZO_CART.items();
+      byId('cart').hidden = ids.length === 0;
+      byId('empty').hidden = ids.length > 0;
+      if (!ids.length) { renderEmpty(); return; }
+      byId('lines').replaceChildren(...ids.map(renderLine));
+      byId('countLabel').textContent = `${ids.length} pièce${ids.length > 1 ? 's' : ''}`;
+      byId('subtotal').textContent = DERZO.formatPrice(DERZO_CART.total());
+      byId('total').textContent = DERZO.formatPrice(DERZO_CART.total());
+      renderPay();
+    };
+
+    document.addEventListener('cart:change', render);
+    render();
+  </script>
+</body>
+</html>

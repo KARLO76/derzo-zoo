@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pièce · DERZO ZOO</title>
+  <meta name="description" content="Sac de luxe vintage sélectionné par DERZO ZOO, Paris.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/page.css?v=1">
+  <style>
+    /* Product page: photo column on the left, sticky buying panel on the right. */
+    /* Product layout */
+    .pdp { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); align-items: start; }
+    .gallery { display: grid; gap: 2px; background: var(--paper); }
+    .gallery__item { background: var(--stone); aspect-ratio: 3 / 4; overflow: hidden; }
+    .gallery__item img { width: 100%; height: 100%; object-fit: cover; filter: var(--grade); }
+    .gallery__count { display: none; }
+
+    .panel { position: sticky; top: 64px; padding: clamp(32px, 5vw, 72px) var(--gutter); max-width: 560px; }
+    .panel__ref { font-size: 12px; letter-spacing: 0.08em; color: var(--ink-soft); }
+    .panel h1 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; margin-top: 10px; }
+    .panel__material { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+    .panel__price { font-size: 18px; margin-top: 18px; font-variant-numeric: tabular-nums; }
+    .panel__unique { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+    .actions { display: grid; gap: 10px; margin-top: 28px; }
+    /* Phones: buy bar pinned to the bottom once the main button scrolls away. */
+    .mbar { display: none; }
+    @media (max-width: 900px) {
+      .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform 240ms var(--ease); }
+      .mbar.is-on { transform: none; }
+      .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .mbar__info { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
+      .mbar__info strong { display: block; font-weight: 400; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mbar__info span { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .mbar .btn { width: auto; min-height: 46px; padding: 0 20px; font-size: 14px; }
+    }
+    .added { font-size: 13px; color: var(--ink-soft); min-height: 1.6em; text-align: center; }
+
+    .panel__desc { margin-top: 32px; font-size: 15px; color: var(--ink); text-wrap: pretty; }
+
+    .acc { margin-top: 28px; border-top: 1px solid var(--line); }
+    .acc details { border-bottom: 1px solid var(--line); }
+    .acc summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 56px; cursor: pointer; font-size: 15px; }
+    .acc summary::-webkit-details-marker { display: none; }
+    .acc summary::after { content: ''; width: 9px; height: 9px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform 200ms var(--ease); }
+    .acc details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+    .acc__body { padding: 0 0 20px; font-size: 14px; color: var(--ink-soft); text-wrap: pretty; }
+    .acc__body dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; }
+    .acc__body dt { color: var(--ink); }
+
+    /* Related pieces */
+    .more { padding: clamp(56px, 8vw, 104px) var(--gutter); border-top: 1px solid var(--line); }
+    .more h2 { font-size: clamp(22px, 2.2vw, 28px); text-align: center; margin-bottom: clamp(28px, 4vw, 48px); }
+    .more__list { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .more__list a { display: block; text-decoration: none; }
+    .more__media { aspect-ratio: 3 / 4; background: var(--stone); overflow: hidden; }
+    .more__media img { width: 100%; height: 100%; object-fit: cover; filter: var(--grade); transition: transform 600ms var(--ease); }
+    .more__list a:hover img { transform: scale(1.04); }
+    .more__name { display: block; font-size: 14px; padding-top: 12px; }
+    .more__price { display: block; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+    .missing { min-height: 60vh; display: grid; place-content: center; gap: 20px; text-align: center; padding: 48px var(--gutter); }
+
+    /* Entrance: panel content rises in, photos fade in. */
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+    @keyframes fade { from { opacity: 0; } }
+    .panel > * { animation: rise 600ms var(--ease) both; }
+    .panel > :nth-child(2) { animation-delay: 60ms; } .panel > :nth-child(3) { animation-delay: 120ms; }
+    .panel > :nth-child(4) { animation-delay: 180ms; } .panel > :nth-child(n+5) { animation-delay: 240ms; }
+    .gallery__item img { animation: fade 900ms var(--ease) both; }
+
+    @media (max-width: 900px) {
+      .pdp { grid-template-columns: 1fr; }
+      .gallery-wrap { position: relative; }
+      .gallery { grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+      .gallery::-webkit-scrollbar { display: none; }
+      .gallery__item { scroll-snap-align: start; }
+      .gallery__count { display: block; position: absolute; right: 14px; bottom: 14px; width: 52px; text-align: center; font-size: 12px; background: rgba(255,255,255,0.9); border-radius: 999px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+      .panel { position: static; max-width: none; padding-top: 28px; }
+      .more__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="index.html#selection">← Sélection</a>
+    <a class="wordmark" href="index.html" aria-label="DERZO ZOO, accueil">DERZO ZOO</a>
+    <a class="cart-link" href="panier.html" data-cart-link aria-label="Panier">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" data-cart-count hidden></span>
+    </a>
+  </header>
+
+  <main id="main">
+    <div class="pdp" id="pdp" hidden>
+      <div class="gallery-wrap">
+        <div class="gallery" id="gallery" tabindex="0" aria-label="Photos de la pièce"></div>
+        <span class="gallery__count" id="galleryCount" aria-hidden="true"></span>
+      </div>
+
+      <section class="panel" aria-labelledby="name">
+        <p class="panel__ref" id="ref"></p>
+        <h1 id="name"></h1>
+        <p class="panel__material" id="material"></p>
+        <div>
+          <p class="panel__price" id="price"></p>
+          <p class="panel__unique">Pièce vintage unique · un seul exemplaire</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--solid" id="add" type="button">Ajouter au panier</button>
+          <a class="btn btn--solid" id="inCart" href="panier.html" hidden>Dans votre panier · Voir le panier</a>
+          <p class="added" id="added" role="status" aria-live="polite"></p>
+          <a class="btn btn--line" id="ask" href="https://www.instagram.com/derzo_zoo/" target="_blank" rel="noopener noreferrer">Poser une question sur Instagram</a>
+        </div>
+        <p class="panel__desc" id="desc"></p>
+        <div class="acc">
+          <details open>
+            <summary>État</summary>
+            <div class="acc__body"><p id="condition"></p><p>Photos de détail supplémentaires sur demande.</p></div>
+          </details>
+          <details>
+            <summary>Caractéristiques</summary>
+            <div class="acc__body"><dl>
+              <dt>Référence</dt><dd id="specRef"></dd>
+              <dt>Matière</dt><dd id="specMaterial"></dd>
+              <dt>Époque</dt><dd>Vintage</dd>
+              <dt>Dimensions</dt><dd>Sur demande</dd>
+            </dl></div>
+          </details>
+          <details>
+            <summary>Livraison et paiement</summary>
+            <div class="acc__body"><p>Paiement sécurisé sur Shopify. Frais de livraison calculés au paiement. Remise en main propre possible à Paris.</p></div>
+          </details>
+          <details>
+            <summary>Authenticité</summary>
+            <div class="acc__body"><p>Pièce authentique, contrôlée avant la mise en vente. DERZO ZOO est un revendeur indépendant, sans lien avec Louis Vuitton Malletier.</p></div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <div class="mbar" id="mbar" aria-hidden="true">
+      <p class="mbar__info"><strong id="mbarName"></strong><span id="mbarPrice"></span></p>
+      <button class="btn btn--solid" id="mbarAdd" type="button" tabindex="-1">Ajouter au panier</button>
+      <a class="btn btn--solid" id="mbarCart" href="panier.html" tabindex="-1" hidden>Voir le panier</a>
+    </div>
+
+    <section class="more" id="more" hidden aria-labelledby="more-title">
+      <h2 id="more-title">Vous aimerez aussi</h2>
+      <ul class="more__list" id="moreList"></ul>
+    </section>
+
+    <section class="missing" id="missing" hidden>
+      <h1>Cette pièce n'est plus disponible</h1>
+      <a class="btn btn--solid" href="index.html#selection">Voir la sélection</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    DERZO ZOO est un revendeur indépendant, sans lien avec Louis Vuitton Malletier. Les marques citées appartiennent à leurs propriétaires.
+  </footer>
+
+  <script src="js/products.js?v=3"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script>
+    const MAX_RELATED = 4;
+    const id = new URLSearchParams(location.search).get('p');
+    const piece = DERZO.getProduct(id);
+    const byId = (el) => document.getElementById(el);
+
+    const makeImg = (p, alt, eager) => {
+      const img = document.createElement('img');
+      img.src = p.src; img.width = p.w; img.height = p.h; img.alt = alt;
+      img.loading = eager ? 'eager' : 'lazy';
+      if (eager) img.fetchPriority = 'high';
+      return img;
+    };
+
+    const renderGallery = (item) => {
+      const gallery = byId('gallery');
+      const count = byId('galleryCount');
+      const total = item.photos.length;
+      item.photos.forEach((p, i) => {
+        const fig = document.createElement('figure');
+        fig.className = 'gallery__item';
+        fig.append(makeImg(p, `${item.name}, ${item.material}, photo ${i + 1} sur ${total}`, i === 0));
+        gallery.append(fig);
+      });
+      // Mobile swipe gallery: keep the "1 / 3" counter in sync with the visible photo.
+      const update = () => { count.textContent = `${Math.round(gallery.scrollLeft / (gallery.clientWidth || 1)) + 1} / ${total}`; };
+      gallery.addEventListener('scroll', update, { passive: true });
+      return update;
+    };
+
+    const renderRelated = (currentId) => {
+      const list = byId('moreList');
+      Object.entries(DERZO.products).filter(([key]) => key !== currentId).slice(0, MAX_RELATED).forEach(([key, item]) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = 'produit.html?p=' + encodeURIComponent(key);
+        const media = document.createElement('div');
+        media.className = 'more__media';
+        media.append(makeImg(item.photos[0], `${item.name}, ${item.material}`, false));
+        const name = document.createElement('span'); name.className = 'more__name'; name.textContent = item.name;
+        const price = document.createElement('span'); price.className = 'more__price'; price.textContent = DERZO.formatPrice(item.price);
+        a.append(media, name, price); li.append(a); list.append(li);
+      });
+      byId('more').hidden = false;
+    };
+
+    // One unique piece: once it is in the cart, the add button becomes a link to the cart.
+    const renderCartState = () => {
+      const inCart = DERZO_CART.has(id);
+      byId('add').hidden = inCart;
+      byId('inCart').hidden = !inCart;
+      byId('mbarAdd').hidden = inCart;
+      byId('mbarCart').hidden = !inCart;
+    };
+
+    const renderPiece = (item) => {
+      document.title = `${item.name} · ${item.material} · DERZO ZOO`;
+      byId('ref').textContent = 'Réf. ' + item.ref;
+      byId('name').textContent = item.name;
+      byId('material').textContent = item.material;
+      byId('price').textContent = DERZO.formatPrice(item.price);
+      byId('desc').textContent = item.description;
+      byId('condition').textContent = item.condition;
+      byId('specRef').textContent = item.ref;
+      byId('specMaterial').textContent = item.material;
+      renderCartState();
+      const updateCount = renderGallery(item);
+      byId('pdp').hidden = false;
+      updateCount();
+      renderRelated(id);
+    };
+
+    if (piece) {
+      renderPiece(piece);
+      byId('add').addEventListener('click', () => {
+        DERZO_CART.add(id);
+        byId('added').textContent = 'Ajouté au panier.';
+        byId('inCart').focus();
+      });
+      document.addEventListener('cart:change', renderCartState);
+      byId('mbarName').textContent = piece.name;
+      byId('mbarPrice').textContent = DERZO.formatPrice(piece.price);
+      byId('mbarAdd').addEventListener('click', () => DERZO_CART.add(id));
+      // The bar is a shortcut for touch users; the main buttons stay the accessible path.
+      new IntersectionObserver(([entry]) => {
+        byId('mbar').classList.toggle('is-on', !entry.isIntersecting);
+      }).observe(document.querySelector('.actions'));
+    } else {
+      byId('missing').hidden = false;
+    }
+  </script>
+</body>
+</html>

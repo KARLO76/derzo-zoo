@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendre votre sac · DERZO ZOO</title>
+  <meta name="description" content="Vendez votre sac de luxe à DERZO ZOO : décrivez votre pièce en quelques questions et recevez une proposition.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/page.css?v=1">
+  <style>
+    /* Sell page: intro with photo, then a questionnaire that becomes a ready-to-send Instagram message. */
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; background: var(--stone); }
+    .intro__media { aspect-ratio: 4 / 5; overflow: hidden; }
+    .intro__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: var(--grade); }
+    .intro__copy { align-self: center; padding: clamp(32px, 6vw, 88px) var(--gutter); max-width: 620px; }
+    .eyebrow { font-size: 13px; color: var(--ink-soft); }
+    .intro h1 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.15; margin: 8px 0 16px; }
+    .intro p { color: var(--ink-soft); text-wrap: pretty; }
+    .steps { list-style: none; counter-reset: step; margin-top: 28px; display: grid; gap: 14px; }
+    .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 14px; }
+    .steps li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ink); border-radius: 50%; font-size: 13px; }
+
+    .formwrap { width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) var(--gutter); }
+    .formwrap > h2 { font-size: clamp(22px, 2.4vw, 30px); text-align: center; }
+    .formwrap > .lead { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 8px 0 clamp(28px, 4vw, 44px); }
+
+    fieldset { border: 0; border-top: 1px solid var(--line); padding: 28px 0 8px; display: grid; gap: 18px; }
+    legend { float: left; width: 100%; font-size: 17px; margin-bottom: 4px; }
+    legend + * { clear: both; }
+    .field { display: grid; gap: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    label, .q { font-size: 14px; }
+    .opt { font-size: 12px; color: var(--ink-soft); }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; min-height: 50px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink);
+      background: var(--paper); border: 1px solid var(--line); border-radius: 2px; appearance: none;
+      transition: border-color 160ms var(--ease);
+    }
+    select { background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+    .field.invalid input, .field.invalid select, .field.invalid textarea, .choices.invalid { border-color: #9B2C1F; }
+    .err { font-size: 13px; color: #9B2C1F; min-height: 0; }
+
+    .choices { display: grid; gap: 8px; border: 1px solid transparent; }
+    .choices--wrap { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+    .choice { position: relative; display: flex; align-items: flex-start; gap: 12px; min-height: 52px; padding: 13px 14px; border: 1px solid var(--line); cursor: pointer; transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+    .choice:hover { border-color: var(--ink-soft); }
+    .choice input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ink); }
+    .choice:has(input:checked) { border-color: var(--ink); background: var(--stone); }
+    .choice small { display: block; font-size: 12px; color: var(--ink-soft); }
+    .choice span { font-size: 14px; }
+
+    .submit { margin-top: 32px; display: grid; gap: 12px; }
+    .privacy { font-size: 12px; color: var(--ink-soft); text-align: center; text-wrap: pretty; }
+
+    .done { border: 1px solid var(--line); padding: clamp(20px, 4vw, 36px); display: grid; gap: 16px; }
+    .done h2 { font-size: 22px; }
+    .done p { font-size: 14px; color: var(--ink-soft); }
+    .done textarea { min-height: 220px; font-size: 14px; background: var(--stone); }
+    .done__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .linkbtn { background: none; border: 0; font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; }
+
+    @media (max-width: 760px) {
+      .intro { grid-template-columns: 1fr; }
+      .intro__media { aspect-ratio: 4 / 3; }
+      .grid2, .done__actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="index.html">← Accueil</a>
+    <a class="wordmark" href="index.html" aria-label="DERZO ZOO, accueil">DERZO ZOO</a>
+    <a class="cart-link" href="panier.html" data-cart-link aria-label="Panier">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="cart-count" data-cart-count hidden></span>
+    </a>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="sell-title">
+      <div class="intro__media">
+        <img src="img/derzo.jpg" alt="Derzo accroupi devant un mur en pierre, un sac de voyage vintage à ses pieds" width="1200" height="1600" fetchpriority="high">
+      </div>
+      <div class="intro__copy">
+        <p class="eyebrow">Vendre une pièce</p>
+        <h1 id="sell-title">Votre sac a une seconde vie à vivre</h1>
+        <p>DERZO ZOO rachète les sacs de luxe : Louis Vuitton, Hermès, Chanel, Dior et d'autres maisons. Décrivez votre pièce, nous vous répondons avec une proposition.</p>
+        <ol class="steps">
+          <li>Répondez aux questions ci-dessous (2 minutes).</li>
+          <li>Envoyez le message préparé et vos photos sur Instagram.</li>
+          <li>Recevez une proposition de rachat en message privé.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="formwrap" aria-labelledby="form-title">
+      <h2 id="form-title">Décrivez votre sac</h2>
+      <p class="lead">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
+
+      <form id="sellForm" novalidate>
+        <fieldset>
+          <legend>1. La pièce</legend>
+          <div class="grid2">
+            <div class="field">
+              <label for="brand">Marque *</label>
+              <select id="brand" name="brand" required>
+                <option value="">Choisir</option>
+                <option>Louis Vuitton</option><option>Hermès</option><option>Chanel</option><option>Dior</option>
+                <option>Gucci</option><option>Céline</option><option>Prada</option><option>Goyard</option>
+                <option>Fendi</option><option>Saint Laurent</option><option>Autre</option>
+              </select>
+              <p class="err" id="brand-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="model">Modèle * <span class="opt">ex. Speedy 30, Kelly 28</span></label>
+              <input type="text" id="model" name="model" required maxlength="80" autocomplete="off">
+              <p class="err" id="model-err" hidden></p>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="material">Matière ou toile <span class="opt">ex. toile Monogram, cuir Epi</span></label>
+              <input type="text" id="material" name="material" maxlength="80" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="year">Année d'achat <span class="opt">environ</span></label>
+              <input type="number" id="year" name="year" inputmode="numeric" min="1950" max="2026" step="1">
+              <p class="err" id="year-err" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. L'état</legend>
+          <div class="field">
+            <p class="q" id="condition-q">État général *</p>
+            <div class="choices" id="condition" role="radiogroup" aria-labelledby="condition-q" aria-describedby="condition-err">
+              <label class="choice"><input type="radio" name="condition" value="Neuf, jamais porté" required><span>Neuf, jamais porté<small>Avec ses protections d'origine</small></span></label>
+              <label class="choice"><input type="radio" name="condition" value="Très bon état"><span>Très bon état<small>Peu porté, aucun défaut visible</small></span></label>
+              <label class="choice"><input type="radio" name="condition" value="Bon état"><span>Bon état<small>Traces d'usage légères, patine</small></span></label>
+              <label class="choice"><input type="radio" name="condition" value="Usé"><span>Usé<small>Coins frottés, taches, cuir marqué</small></span></label>
+            </div>
+            <p class="err" id="condition-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="defects">Défauts à signaler <span class="opt">coins, anses, intérieur, odeur, fermeture…</span></label>
+            <textarea id="defects" name="defects" maxlength="600"></textarea>
+          </div>
+          <div class="field">
+            <p class="q" id="acc-q">Accessoires fournis</p>
+            <div class="choices choices--wrap" role="group" aria-labelledby="acc-q">
+              <label class="choice"><input type="checkbox" name="accessories" value="Dustbag"><span>Dustbag</span></label>
+              <label class="choice"><input type="checkbox" name="accessories" value="Boîte"><span>Boîte</span></label>
+              <label class="choice"><input type="checkbox" name="accessories" value="Facture ou preuve d'achat"><span>Facture ou preuve d'achat</span></label>
+              <label class="choice"><input type="checkbox" name="accessories" value="Cadenas et clés"><span>Cadenas et clés</span></label>
+              <label class="choice"><input type="checkbox" name="accessories" value="Bandoulière"><span>Bandoulière</span></label>
+              <label class="choice"><input type="checkbox" name="accessories" value="Porte-nom"><span>Porte-nom</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Votre demande</legend>
+          <div class="grid2">
+            <div class="field">
+              <label for="price">Prix souhaité en euros <span class="opt">facultatif</span></label>
+              <input type="number" id="price" name="price" inputmode="numeric" min="1" max="100000" step="1">
+              <p class="err" id="price-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="city">Ville</label>
+              <input type="text" id="city" name="city" maxlength="60" autocomplete="address-level2">
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="firstName">Prénom *</label>
+              <input type="text" id="firstName" name="firstName" required maxlength="40" autocomplete="given-name">
+              <p class="err" id="firstName-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="instagram">Votre Instagram * <span class="opt">ex. @votrecompte</span></label>
+              <input type="text" id="instagram" name="instagram" required maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <p class="err" id="instagram-err" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="submit">
+          <button class="btn btn--solid" type="submit">Préparer mon message</button>
+          <p class="privacy">Rien n'est enregistré sur ce site : vos réponses servent seulement à écrire le message que vous envoyez vous-même sur Instagram.</p>
+        </div>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
+        <h2 id="done-title">Votre message est prêt</h2>
+        <p id="copyState">Copiez-le, ouvrez la conversation avec DERZO ZOO, collez-le et ajoutez vos photos : face, dos, coins, anses, intérieur et étiquette ou code de date.</p>
+        <label class="opt" for="message">Message à envoyer</label>
+        <textarea id="message" readonly></textarea>
+        <div class="done__actions">
+          <button class="btn btn--line" id="copyBtn" type="button">Copier le message</button>
+          <a class="btn btn--solid" href="https://ig.me/m/derzo_zoo" target="_blank" rel="noopener noreferrer">Ouvrir la conversation Instagram</a>
+        </div>
+        <button class="linkbtn" id="editBtn" type="button">Modifier mes réponses</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    DERZO ZOO est un revendeur indépendant, sans lien avec les maisons citées. Les marques citées appartiennent à leurs propriétaires.
+  </footer>
+
+  <script src="js/products.js?v=3"></script>
+  <script src="js/cart.js?v=1"></script>
+  <script>
+    const form = document.getElementById('sellForm');
+    const done = document.getElementById('done');
+    const message = document.getElementById('message');
+    const copyState = document.getElementById('copyState');
+
+    const MESSAGES = {
+      valueMissing: 'Ce champ est obligatoire.',
+      patternMismatch: 'Lettres, chiffres, points et tirets bas seulement.',
+      rangeUnderflow: 'Valeur trop petite.',
+      rangeOverflow: 'Valeur trop grande.',
+      badInput: 'Saisissez un nombre.',
+      stepMismatch: 'Saisissez un nombre entier.',
+    };
+    const errorFor = (input) => {
+      const key = Object.keys(MESSAGES).find((k) => input.validity[k]);
+      return key ? MESSAGES[key] : '';
+    };
+
+    // Show one message per field under it; returns the first invalid control.
+    const validate = () => {
+      let firstInvalid = null;
+      ['brand', 'model', 'year', 'price', 'firstName', 'instagram'].forEach((id) => {
+        const input = document.getElementById(id);
+        const err = document.getElementById(id + '-err');
+        const text = errorFor(input);
+        input.closest('.field').classList.toggle('invalid', Boolean(text));
+        input.setAttribute('aria-invalid', String(Boolean(text)));
+        if (text) input.setAttribute('aria-describedby', id + '-err'); else input.removeAttribute('aria-describedby');
+        err.textContent = text;
+        err.hidden = !text;
+        if (text && !firstInvalid) firstInvalid = input;
+      });
+      const condition = form.querySelector('input[name="condition"]');
+      const conditionMissing = !form.querySelector('input[name="condition"]:checked');
+      document.getElementById('condition').classList.toggle('invalid', conditionMissing);
+      const condErr = document.getElementById('condition-err');
+      condErr.textContent = conditionMissing ? 'Choisissez un état.' : '';
+      condErr.hidden = !conditionMissing;
+      if (conditionMissing && !firstInvalid) firstInvalid = condition;
+      return firstInvalid;
+    };
+
+    const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+
+    // Optional answers left empty are skipped instead of printing "Label : ".
+    const optional = (label, value, suffix = '') => (clean(value) ? `${label} : ${clean(value)}${suffix}` : null);
+
+    const buildMessage = (data) => {
+      const accessories = data.getAll('accessories').map(clean);
+      const handle = clean(data.get('instagram')).replace(/^@?/, '@');
+      const lines = [
+        'Bonjour DERZO ZOO, je souhaite vendre un sac.',
+        '',
+        `Marque : ${clean(data.get('brand'))}`,
+        `Modèle : ${clean(data.get('model'))}`,
+        optional('Matière', data.get('material')),
+        optional("Année d'achat", data.get('year')),
+        `État : ${clean(data.get('condition'))}`,
+        optional('Défauts', data.get('defects')),
+        `Accessoires : ${accessories.length ? accessories.join(', ') : 'aucun'}`,
+        optional('Prix souhaité', data.get('price'), ' €'),
+        optional('Ville', data.get('city')),
+        '',
+        `${clean(data.get('firstName'))} (${handle})`,
+        'Photos jointes ci-dessous.',
+      ];
+      return lines.filter((line) => line !== null).join('\n');
+    };
+
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(message.value);
+        copyState.textContent = 'Message copié. Ouvrez la conversation, collez-le et ajoutez vos photos : face, dos, coins, anses, intérieur et étiquette ou code de date.';
+      } catch {
+        message.focus();
+        message.select();
+        copyState.textContent = 'Le message est sélectionné : copiez-le, puis collez-le dans la conversation Instagram avec vos photos.';
+      }
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const firstInvalid = validate();
+      if (firstInvalid) { firstInvalid.focus(); return; }
+      message.value = buildMessage(new FormData(form));
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+      copy();
+    });
+
+    // Re-check a field as soon as the visitor fixes it.
+    form.addEventListener('input', (e) => {
+      if (e.target.closest('.invalid') || e.target.name === 'condition') validate();
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', copy);
+    document.getElementById('editBtn').addEventListener('click', () => {
+      done.hidden = true;
+      form.hidden = false;
+      document.getElementById('brand').focus();
+    });
+  </script>
+</body>
+</html>
